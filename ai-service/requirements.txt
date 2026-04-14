@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+pydantic
+requests
+ollama
+openai-whisper
+python-multipart
+numpy
+torch
+pypdf
+edge-tts

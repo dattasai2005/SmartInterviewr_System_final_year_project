@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  # MySQL Database
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_DATABASE: smart_interviewer
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_PASSWORD: root
+    ports:
+      - "3307:3306" # Expose on 3307 to avoid conflict with local mysql
+    volumes:
+      - db_data:/var/lib/mysql
+
+  # AI Service (Python)
+  ai-service:
+    build: ./ai-service
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./ai-service:/app # Hot reload for dev
+    environment:
+      - PYTHONUNBUFFERED=1
+
+  # Backend (Spring Boot)
+  backend:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://db:3306/smart_interviewer?useSSL=false&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - AI_SERVICE_URL=http://ai-service:5000
+    depends_on:
+      - db
+      - ai-service
+
+  # Frontend (React)
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80" # Map host 5173 to nginx 80
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
